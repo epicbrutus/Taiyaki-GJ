@@ -22,14 +22,22 @@ public class Car : MonoBehaviour
     [SerializeField] private float baseAcceleration = 10;
     private float acceleration;
 
-    private float turningRadius = 0;
-    [SerializeField] private float baseTurningSpeed = 15;
-    private float turningSpeed = 15;
-    private float maxTurningRadius = 35; // Not actually radius. Works opposite to how radius would. Higher = tighter.
+    private float turningSpeed = 0;
+    [SerializeField] private float baseTurningAcceleration = 15;
+    private float turningAcceleration;
+    [SerializeField] private float baseMaxTurningSpeed = 35; // Higher = tighter
+    private float maxTurningSpeed;
 
     private float desiredAlcoholLevel = 0;
     private float alcoholLevel = 0;
     [SerializeField] private float mouseSensitivity = 2;
+
+    private enum DrivingMode
+    {
+        Original,
+        MouseToTurn
+    }
+    [SerializeField] private DrivingMode drivingMode;
 
     void Awake()
     {
@@ -44,6 +52,8 @@ public class Car : MonoBehaviour
 
         maxSpeed = baseMaxSpeed;
         acceleration = baseAcceleration;
+        turningAcceleration = baseTurningAcceleration;
+        maxTurningSpeed = baseMaxTurningSpeed;
     }
 
     void Update()
@@ -62,7 +72,16 @@ public class Car : MonoBehaviour
             desiredAlcoholLevel = Mathf.Clamp(desiredAlcoholLevel, 0, 1);            
         }
 
-        alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/2);
+        switch (drivingMode)
+        {
+            case DrivingMode.Original:
+                alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/3);
+                break;
+
+            case DrivingMode.MouseToTurn:
+                alcoholLevel = desiredAlcoholLevel;
+                break;
+        }
 
         OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
         ApplyAlcoholLevelMultipliers();
@@ -72,7 +91,18 @@ public class Car : MonoBehaviour
     {
         maxSpeed = baseMaxSpeed * (1 + alcoholLevel);
         acceleration = baseAcceleration; //* (1 + alcoholLevel / 2);
-        turningSpeed = baseTurningSpeed * Mathf.Sqrt(1f - alcoholLevel/1.05f * alcoholLevel/1.05f) / (1 + alcoholLevel*5); // It's on a quarter circle curve and then I divide it up to 4. Idk what I'm doing
+
+        switch (drivingMode)
+        {
+            case DrivingMode.Original:
+                turningAcceleration = baseTurningAcceleration * Mathf.Sqrt(1f - alcoholLevel/1.05f * alcoholLevel/1.05f) / (1 + alcoholLevel*5); // It's on a quarter circle curve and then I divide it up to 4. Idk what I'm doing
+                break;
+
+            case DrivingMode.MouseToTurn:
+                maxTurningSpeed = baseMaxTurningSpeed / (1 + alcoholLevel*10);
+                break;
+        }
+        
     }
 
     private void HandleMovement()
@@ -94,16 +124,16 @@ public class Car : MonoBehaviour
         // Handle steering
         if (inputVector.x != 0)
         {
-            if (turningRadius < 0 != inputVector.x < 0) {turningRadius = Mathf.MoveTowards(turningRadius, 0, turningSpeed * 2 * Time.deltaTime);}
-            turningRadius += turningSpeed * inputVector.x * Time.deltaTime;
-            turningRadius = Mathf.Clamp(turningRadius, -maxTurningRadius, maxTurningRadius);
+            if (turningSpeed < 0 != inputVector.x < 0) {turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);}
+            turningSpeed += turningAcceleration * inputVector.x * Time.deltaTime;
+            turningSpeed = Mathf.Clamp(turningSpeed, -maxTurningSpeed, maxTurningSpeed);
         }
         else
         {
-            turningRadius = Mathf.MoveTowards(turningRadius, 0, turningSpeed * 2 * Time.deltaTime);
+            turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);
         }
 
-        transform.Rotate(Vector3.up * turningRadius * speed * Time.deltaTime);
+        transform.Rotate(Vector3.up * turningSpeed * speed * Time.deltaTime);
         transform.position += transform.forward * speed * Time.deltaTime;
     }
 }
