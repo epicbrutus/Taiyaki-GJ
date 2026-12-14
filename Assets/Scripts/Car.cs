@@ -11,7 +11,8 @@ public class Car : MonoBehaviour
     public event EventHandler<OnAlcoholLevelChangedEventArgs> OnAlcoholLevelChanged;
     public class OnAlcoholLevelChangedEventArgs : EventArgs
     {
-        public float alcoholLevelNormalized;
+        public float desiredAlcoholLevel;
+        public float alcoholLevel;
     }
 
     private InputSystem_Actions inputSystem_Actions;
@@ -24,10 +25,10 @@ public class Car : MonoBehaviour
     private float turningRadius = 0;
     [SerializeField] private float baseTurningSpeed = 15;
     private float turningSpeed = 15;
-    private float maxTurningRadius = 30;
+    private float maxTurningRadius = 35; // Not actually radius. Works opposite to how radius would. Higher = tighter.
 
+    private float desiredAlcoholLevel = 0;
     private float alcoholLevel = 0;
-    private float maxAlcoholLevel = 1;
     [SerializeField] private float mouseSensitivity = 2;
 
     void Awake()
@@ -57,17 +58,28 @@ public class Car : MonoBehaviour
 
         if (mouseVector.y != 0)
         {
-            alcoholLevel += (mouseVector.y/Screen.height) * mouseSensitivity;
-            alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
-
-            OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{alcoholLevelNormalized = alcoholLevel/maxAlcoholLevel});
+            desiredAlcoholLevel += (mouseVector.y/Screen.height) * mouseSensitivity;
+            desiredAlcoholLevel = Mathf.Clamp(desiredAlcoholLevel, 0, 1);            
         }
+
+        alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/2);
+
+        OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
+        ApplyAlcoholLevelMultipliers();
+    }
+
+    private void ApplyAlcoholLevelMultipliers()
+    {
+        maxSpeed = baseMaxSpeed * (1 + alcoholLevel);
+        acceleration = baseAcceleration; //* (1 + alcoholLevel / 2);
+        turningSpeed = baseTurningSpeed * Mathf.Sqrt(1f - alcoholLevel/1.05f * alcoholLevel/1.05f) / (1 + alcoholLevel*5); // It's on a quarter circle curve and then I divide it up to 4. Idk what I'm doing
     }
 
     private void HandleMovement()
     {
         Vector2 inputVector = inputSystem_Actions.Player.Move.ReadValue<Vector2>();
 
+        // Handle speed
         if (inputVector.y != 0)
         {
             if (speed < 0 != inputVector.y < 0) {speed = Mathf.MoveTowards(speed, 0, acceleration * Time.deltaTime);}
@@ -79,9 +91,10 @@ public class Car : MonoBehaviour
             speed = Mathf.MoveTowards(speed, 0, acceleration * Time.deltaTime);
         }
 
+        // Handle steering
         if (inputVector.x != 0)
         {
-            if (turningRadius < 0 != inputVector.x < 0) {turningRadius = Mathf.MoveTowards(turningRadius, 0, turningSpeed * Time.deltaTime);}
+            if (turningRadius < 0 != inputVector.x < 0) {turningRadius = Mathf.MoveTowards(turningRadius, 0, turningSpeed * 2 * Time.deltaTime);}
             turningRadius += turningSpeed * inputVector.x * Time.deltaTime;
             turningRadius = Mathf.Clamp(turningRadius, -maxTurningRadius, maxTurningRadius);
         }
