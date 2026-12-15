@@ -1,6 +1,8 @@
 using System;
 using System.Data.SqlTypes;
+using UnityEditor.PackageManager.Requests;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
@@ -32,6 +34,18 @@ public class Car : MonoBehaviour
     private float alcoholLevel = 0;
     [SerializeField] private float mouseSensitivity = 2;
     [SerializeField] private float alcoholDeltaDivider = 3;
+    [SerializeField] private float buttonAlcoholDeltaMultiplier = 1;
+
+
+    [SerializeField] private bool lockedGas = false;
+    private bool driftStarted = false;
+    
+    private enum AlcoholInputMethod
+    {
+        Mouse,
+        Button
+    }
+    [SerializeField] private AlcoholInputMethod alcoholInputMethod;
 
     private enum DrivingMode
     {
@@ -66,35 +80,56 @@ public class Car : MonoBehaviour
 
     private void HandleAlcoholLevel()
     {
-        Vector2 mouseVector = inputSystem_Actions.Player.Look.ReadValue<Vector2>();
-
-        if (mouseVector.y != 0)
+        switch (alcoholInputMethod)
         {
-            desiredAlcoholLevel += (mouseVector.y/Screen.height) * mouseSensitivity;
-            desiredAlcoholLevel = Mathf.Clamp(desiredAlcoholLevel, 0, 1);            
-        }
+            case AlcoholInputMethod.Mouse:
+            Vector2 mouseVector = inputSystem_Actions.Player.Look.ReadValue<Vector2>();
 
-        switch (drivingMode)
-        {
-            case DrivingMode.Original:
-                alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/alcoholDeltaDivider);
-                break;
+            if (mouseVector.y != 0)
+            {
+                desiredAlcoholLevel += (mouseVector.y/Screen.height) * mouseSensitivity;
+                desiredAlcoholLevel = Mathf.Clamp(desiredAlcoholLevel, 0, 1);            
+            }
 
-            case DrivingMode.MouseToTurn:
-                alcoholLevel = desiredAlcoholLevel;
-                break;
-
-            case DrivingMode.New:
-                if (desiredAlcoholLevel > alcoholLevel)
-                {
-                    alcoholLevel = desiredAlcoholLevel;
-                }
-                else if (desiredAlcoholLevel < alcoholLevel)
-                {
+            switch (drivingMode)
+            {
+                case DrivingMode.Original:
                     alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/alcoholDeltaDivider);
+                    break;
+
+                case DrivingMode.MouseToTurn:
+                    alcoholLevel = desiredAlcoholLevel;
+                    break;
+
+                case DrivingMode.New:
+                    if (desiredAlcoholLevel > alcoholLevel)
+                    {
+                        alcoholLevel = desiredAlcoholLevel;
+                    }
+                    else if (desiredAlcoholLevel < alcoholLevel)
+                    {
+                        alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/alcoholDeltaDivider);
+                    }
+                    break;
+            }
+
+            break;
+
+            case AlcoholInputMethod.Button:
+                if (inputSystem_Actions.Player.Drink.IsPressed())
+                {
+                    alcoholLevel += Time.deltaTime * buttonAlcoholDeltaMultiplier;
                 }
-                break;
+                else
+                {
+                    alcoholLevel -= Time.deltaTime/alcoholDeltaDivider;
+                }
+
+                alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
+                desiredAlcoholLevel = alcoholLevel;
+            break;
         }
+        
 
         OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
         ApplyAlcoholLevelMultipliers();
@@ -112,11 +147,13 @@ public class Car : MonoBehaviour
                 break;
 
             case DrivingMode.MouseToTurn:
-                maxTurningSpeed = baseMaxTurningSpeed / (1 + alcoholLevel*10);
+                maxTurningSpeed = 0.5f + 3.5f * Mathf.Pow(1 - alcoholLevel, 2);
+
+                turningAcceleration = 30;
                 break;
             
             case DrivingMode.New:
-                maxSpeed = baseMaxSpeed * (1 + 1.5f * alcoholLevel);
+                maxSpeed = baseMaxSpeed + 80 * alcoholLevel;
                 acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
                 turningAcceleration = baseTurningAcceleration * (1 - 0.95f * Mathf.Pow(alcoholLevel, 1.7f));
                 break;
@@ -127,7 +164,7 @@ public class Car : MonoBehaviour
     private void HandleMovement()
     {
         Vector2 inputVector = inputSystem_Actions.Player.Move.ReadValue<Vector2>();
-
+        if (lockedGas) {inputVector.y = 1;}
         // Handle speed
         if (inputVector.y != 0)
         {
@@ -141,15 +178,28 @@ public class Car : MonoBehaviour
         }
 
         // Handle steering
-        if (inputVector.x != 0)
+        if (drivingMode == DrivingMode.MouseToTurn)
         {
-            if (turningSpeed < 0 != inputVector.x < 0) {turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);}
-            turningSpeed += turningAcceleration * inputVector.x * Time.deltaTime;
-            turningSpeed = Mathf.Clamp(turningSpeed, -maxTurningSpeed, maxTurningSpeed);
+            float targetTurningSpeed = inputVector.x * maxTurningSpeed;
+
+            turningSpeed = Mathf.MoveTowards(
+                turningSpeed,
+                targetTurningSpeed,
+                turningAcceleration * Time.deltaTime
+            );
         }
         else
         {
-            turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);
+            if (inputVector.x != 0)
+            {
+                if (turningSpeed < 0 != inputVector.x < 0) {turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);}
+                turningSpeed += turningAcceleration * inputVector.x * Time.deltaTime;
+                turningSpeed = Mathf.Clamp(turningSpeed, -maxTurningSpeed, maxTurningSpeed);
+            }
+            else
+            {
+                turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);
+            }
         }
 
         transform.Rotate(Vector3.up * turningSpeed * speed * Time.deltaTime);

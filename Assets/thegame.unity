@@ -658,7 +658,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.5, z: 0}
-  m_LocalScale: {x: 1.75, y: 1, z: 2.62}
+  m_LocalScale: {x: 4.18, y: 1, z: 2.62}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1164540571}
@@ -824,7 +824,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60
+  field of view: 90
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -851,7 +851,7 @@ Transform:
   m_GameObject: {fileID: 961739749}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.26, y: 2.67, z: -0.37}
+  m_LocalPosition: {x: -0.62, y: 2.22, z: -0.42}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -886,13 +886,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0482b7b85a9348f44b47238d1904981f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  baseMaxSpeed: 40
+  baseMaxSpeed: 20
   baseAcceleration: 20
   baseTurningAcceleration: 25
   baseMaxTurningSpeed: 35
-  mouseSensitivity: 1
+  mouseSensitivity: 2
   alcoholDeltaDivider: 0.1
-  drivingMode: 0
+  buttonAlcoholDeltaMultiplier: 1.5
+  lockedGas: 1
+  alcoholInputMethod: 0
+  drivingMode: 2
 --- !u!4 &1164540571
 Transform:
   m_ObjectHideFlags: 0
@@ -1140,11 +1143,11 @@ MonoBehaviour:
   m_Range: {x: 0, y: 1}
   m_FlipNormals: 0
   m_Shape:
-    rid: 820717618545033288
+    rid: 820717618545033476
   references:
     version: 2
     RefIds:
-    - rid: 820717618545033288
+    - rid: 820717618545033476
       type: {class: Road, ns: UnityEngine.Splines.ExtrusionShapes, asm: Unity.Splines}
       data: 
 --- !u!23 &1689530167
