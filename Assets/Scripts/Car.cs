@@ -31,13 +31,15 @@ public class Car : MonoBehaviour
     private float desiredAlcoholLevel = 0;
     private float alcoholLevel = 0;
     [SerializeField] private float mouseSensitivity = 2;
+    [SerializeField] private float alcoholDeltaDivider = 3;
 
     private enum DrivingMode
     {
         Original,
-        MouseToTurn
+        MouseToTurn,
+        New
     }
-    [SerializeField] private DrivingMode drivingMode;
+    [SerializeField] private DrivingMode drivingMode; // Testing different configurations
 
     void Awake()
     {
@@ -75,11 +77,22 @@ public class Car : MonoBehaviour
         switch (drivingMode)
         {
             case DrivingMode.Original:
-                alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/3);
+                alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/alcoholDeltaDivider);
                 break;
 
             case DrivingMode.MouseToTurn:
                 alcoholLevel = desiredAlcoholLevel;
+                break;
+
+            case DrivingMode.New:
+                if (desiredAlcoholLevel > alcoholLevel)
+                {
+                    alcoholLevel = desiredAlcoholLevel;
+                }
+                else if (desiredAlcoholLevel < alcoholLevel)
+                {
+                    alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/alcoholDeltaDivider);
+                }
                 break;
         }
 
@@ -89,17 +102,23 @@ public class Car : MonoBehaviour
 
     private void ApplyAlcoholLevelMultipliers()
     {
-        maxSpeed = baseMaxSpeed * (1 + alcoholLevel);
+        maxSpeed = baseMaxSpeed * (1 + alcoholLevel*2);
         acceleration = baseAcceleration; //* (1 + alcoholLevel / 2);
 
         switch (drivingMode)
         {
             case DrivingMode.Original:
-                turningAcceleration = baseTurningAcceleration * Mathf.Sqrt(1f - alcoholLevel/1.05f * alcoholLevel/1.05f) / (1 + alcoholLevel*5); // It's on a quarter circle curve and then I divide it up to 4. Idk what I'm doing
+                turningAcceleration = baseTurningAcceleration - ((baseTurningAcceleration - 2.5f)/100 * (alcoholLevel * 100)); //baseTurningAcceleration * Mathf.Sqrt(1f - alcoholLevel/1.05f * alcoholLevel/1.05f) / (1 + alcoholLevel*5); // It's on a quarter circle curve and then I divide it up to 4. Idk what I'm doing
                 break;
 
             case DrivingMode.MouseToTurn:
                 maxTurningSpeed = baseMaxTurningSpeed / (1 + alcoholLevel*10);
+                break;
+            
+            case DrivingMode.New:
+                maxSpeed = baseMaxSpeed * (1 + 1.5f * alcoholLevel);
+                acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
+                turningAcceleration = baseTurningAcceleration * (1 - 0.95f * Mathf.Pow(alcoholLevel, 1.7f));
                 break;
         }
         
