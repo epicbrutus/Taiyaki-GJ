@@ -79,7 +79,7 @@ public class CarNEW : MonoBehaviour
 
                 if (scrollDelta != 0)
                 {
-                    desiredAlcoholLevel += scrollDelta * mouseSensitivity;
+                    desiredAlcoholLevel += scrollDelta / 10;
                     desiredAlcoholLevel = Mathf.Clamp(desiredAlcoholLevel, 0, 1);            
                 }
 
@@ -118,7 +118,7 @@ public class CarNEW : MonoBehaviour
     {
         maxSpeed = baseMaxSpeed + 80 * alcoholLevel;
         acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
-        turningAcceleration = baseTurningAcceleration * (1 - 0.95f * Mathf.Pow(alcoholLevel, 1.7f));
+        mouseSensitivity = baseTurningAcceleration - 0.0249f * alcoholLevel;
         
     }
 
@@ -140,7 +140,6 @@ public class CarNEW : MonoBehaviour
         float steerDelta = inputSystem_Actions.Player.Steering.ReadValue<float>();
         if (steerDelta != 0 && inputSystem_Actions.Player.Holding.IsPressed())
         {
-            Debug.Log("yooo");
             //if (turningSpeed < 0 != inputVector.x < 0) {turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);}
             turningSpeed += steerDelta * mouseSensitivity;
             turningSpeed = Mathf.Clamp(turningSpeed, -maxTurningSpeed, maxTurningSpeed);

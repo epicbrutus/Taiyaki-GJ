@@ -867,6 +867,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1164540571}
   - component: {fileID: 1164540570}
+  - component: {fileID: 1164540572}
   m_Layer: 0
   m_Name: Car
   m_TagString: Untagged
@@ -881,7 +882,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1164540569}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0482b7b85a9348f44b47238d1904981f, type: 3}
   m_Name: 
@@ -913,6 +914,27 @@ Transform:
   - {fileID: 428767561}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -85.16, z: 0}
+--- !u!114 &1164540572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1164540569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ee9dbe542ba18d4d814e53cac889487, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarNEW
+  baseMaxSpeed: 20
+  baseAcceleration: 20
+  baseTurningAcceleration: 0.05
+  baseMaxTurningSpeed: 35
+  mouseSensitivity: 0.025
+  alcoholDeltaDivider: 1
+  buttonAlcoholDeltaMultiplier: 1.5
+  lockedGas: 1
+  alcoholInputMethod: 0
 --- !u!1 &1190337644
 GameObject:
   m_ObjectHideFlags: 0
@@ -1139,7 +1161,7 @@ MonoBehaviour:
   m_Sides: 8
   m_SegmentsPerUnit: 4
   m_Capped: 0
-  m_Radius: 15
+  m_Radius: 17.5
   m_Range: {x: 0, y: 1}
   m_FlipNormals: 0
   m_Shape:
