@@ -147,7 +147,7 @@ public class Car : MonoBehaviour
                 break;
 
             case DrivingMode.MouseToTurn:
-                maxTurningSpeed = 0.5f + 3.5f * Mathf.Pow(1 - alcoholLevel, 2);
+                maxTurningSpeed = 0.5f + 7f * Mathf.Pow(1 - alcoholLevel, 2);
 
                 turningAcceleration = 30;
                 break;
