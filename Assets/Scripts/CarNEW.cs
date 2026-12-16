@@ -140,7 +140,7 @@ public class CarNEW : MonoBehaviour
         float steerDelta = inputSystem_Actions.Player.Steering.ReadValue<float>();
         if (steerDelta != 0 && inputSystem_Actions.Player.Holding.IsPressed())
         {
-            //if (turningSpeed < 0 != inputVector.x < 0) {turningSpeed = Mathf.MoveTowards(turningSpeed, 0, turningAcceleration * 2 * Time.deltaTime);}
+            //if (turningSpeed < 0 != inputVector.x < 0) {steerDelta *= 2;}
             turningSpeed += steerDelta * mouseSensitivity;
             turningSpeed = Mathf.Clamp(turningSpeed, -maxTurningSpeed, maxTurningSpeed);
         }
