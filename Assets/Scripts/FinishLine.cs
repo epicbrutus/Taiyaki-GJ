@@ -25,8 +25,10 @@ public class FinishLine : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        Debug.Log("yo");
         if (other.TryGetComponent<CarNEW>(out CarNEW car))
         {
+            Debug.Log("is car");
             if (!raceStarted)
             {
                 startRace();
@@ -47,7 +49,15 @@ public class FinishLine : MonoBehaviour
                 {
                     endRace();
                 }
+                else
+                {
+                    Debug.Log("did not pass all checkpoints");
+                }
             }
+        }
+        else
+        {
+            Debug.Log(other);
         }
     }
 

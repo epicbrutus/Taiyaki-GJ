@@ -1,5 +1,6 @@
 using System;
 using System.Data.SqlTypes;
+using System.Runtime.CompilerServices;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 using UnityEngine.AI;
@@ -23,6 +24,7 @@ public class CarNEW : MonoBehaviour
     private float maxSpeed;
     [SerializeField] private float baseAcceleration = 10;
     private float acceleration;
+    [SerializeField] private float deceleration = 10;
 
     private float turningSpeed = 0;
     [SerializeField] private float baseTurningAcceleration = 15;
@@ -35,6 +37,11 @@ public class CarNEW : MonoBehaviour
     [SerializeField] private float mouseSensitivity = 2;
     [SerializeField] private float alcoholDeltaDivider = 3;
     [SerializeField] private float buttonAlcoholDeltaMultiplier = 1;
+    [SerializeField] private float alcoholLevelPerBeer = 5;
+    [SerializeField] private float beerMaxSpeed = 80;
+    [SerializeField] private float beerAcceleration = 60;
+    [SerializeField] private float beerCooldown = 2;
+    private float beerDebounce;
 
 
     [SerializeField] private bool lockedGas = false;
@@ -72,42 +79,25 @@ public class CarNEW : MonoBehaviour
 
     private void HandleAlcoholLevel()
     {
-        switch (alcoholInputMethod)
+        if (inputSystem_Actions.Player.Drink.IsPressed())
         {
-            case AlcoholInputMethod.Mouse:
-                float scrollDelta = inputSystem_Actions.Player.Scroll.ReadValue<float>();
+            if (beerDebounce <= 0)
+            {
+                beerDebounce = beerCooldown;
+                alcoholLevel += alcoholLevelPerBeer / 100;
 
-                if (scrollDelta != 0)
-                {
-                    desiredAlcoholLevel += scrollDelta / 10;
-                    desiredAlcoholLevel = Mathf.Clamp(desiredAlcoholLevel, 0, 1);            
-                }
-
-                if (desiredAlcoholLevel > alcoholLevel)
-                {
-                    alcoholLevel = desiredAlcoholLevel;
-                }
-                else if (desiredAlcoholLevel < alcoholLevel)
-                {
-                    alcoholLevel = Mathf.MoveTowards(alcoholLevel, desiredAlcoholLevel, Time.deltaTime/alcoholDeltaDivider);
-                }
-
-                break;
-
-            case AlcoholInputMethod.Button:
-                if (inputSystem_Actions.Player.Drink.IsPressed())
-                {
-                    alcoholLevel += Time.deltaTime * buttonAlcoholDeltaMultiplier;
-                }
-                else
-                {
-                    alcoholLevel -= Time.deltaTime/alcoholDeltaDivider;
-                }
-
-                alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
-                desiredAlcoholLevel = alcoholLevel;
-                break;
+                maxSpeed = beerMaxSpeed;
+                acceleration = beerAcceleration;
+                // CONTINUE WORKING HERE
+            }
         }
+        else
+        {
+            alcoholLevel -= Time.deltaTime/alcoholDeltaDivider;
+        }
+
+        alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
+        desiredAlcoholLevel = alcoholLevel;
         
 
         OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
@@ -116,8 +106,8 @@ public class CarNEW : MonoBehaviour
 
     private void ApplyAlcoholLevelMultipliers()
     {
-        maxSpeed = baseMaxSpeed + 80 * alcoholLevel;
-        acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
+        //maxSpeed = baseMaxSpeed + 80 * alcoholLevel;
+        //acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
         mouseSensitivity = baseTurningAcceleration - 0.0249f * alcoholLevel;
         
     }

@@ -8,6 +8,7 @@ public class Checkpoint : MonoBehaviour
     {
         if (other.TryGetComponent<CarNEW>(out CarNEW car))
         {
+            Debug.Log(gameObject);
             hasBeenPassed = true;
         }
     }

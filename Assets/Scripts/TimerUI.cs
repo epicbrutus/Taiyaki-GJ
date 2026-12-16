@@ -19,12 +19,12 @@ public class TimerUI : MonoBehaviour
     private void FinishLine_OnRaceEnd(object sender, EventArgs e)
     {
         raceActive = false;
-        timerText.enabled = true;
     }
 
     private void FinishLine_OnRaceStart(object sender, EventArgs e)
     {
         raceActive = true;
+        timerText.enabled = true;
     }
 
     void Update()
