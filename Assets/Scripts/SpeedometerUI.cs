@@ -1,16 +1,22 @@
+using System.Data;
+using Microsoft.Unity.VisualStudio.Editor;
+using TMPro;
 using UnityEngine;
 
 public class SpeedometerUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] private TextMeshProUGUI speedText;
+    [SerializeField] private float visualMultipler = 1.5f;
+
+    private CarNEW car;
+
     void Start()
     {
-        
+        car = CarNEW.Instance;
     }
 
-    // Update is called once per frame
     void Update()
     {
-        
+        speedText.SetText(Mathf.FloorToInt(car.Speed * visualMultipler).ToString());
     }
 }

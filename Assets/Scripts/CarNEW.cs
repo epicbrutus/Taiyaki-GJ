@@ -35,17 +35,21 @@ public class CarNEW : MonoBehaviour
     private float desiredAlcoholLevel = 0;
     private float alcoholLevel = 0;
     [SerializeField] private float mouseSensitivity = 2;
-    [SerializeField] private float alcoholDeltaDivider = 3;
+    [SerializeField] private float alcoholDeltaDivisor = 3;
     [SerializeField] private float buttonAlcoholDeltaMultiplier = 1;
     [SerializeField] private float alcoholLevelPerBeer = 5;
     [SerializeField] private float beerMaxSpeed = 80;
     [SerializeField] private float beerAcceleration = 60;
     [SerializeField] private float beerCooldown = 2;
+
     private float beerDebounce;
     private bool beerBoostActive = false;
     private bool deceleratingFromBeerBoost = false;
 
-    private bool driftStarted = false;
+    public float Speed => speed;
+    public float BaseMaxSpeed => baseMaxSpeed;
+    public float TurningSpeed => turningSpeed;
+    public float BeerMaxSpeed => beerMaxSpeed;
     
     private enum AlcoholInputMethod
     {
@@ -86,10 +90,10 @@ public class CarNEW : MonoBehaviour
     {
         if (inputSystem_Actions.Player.Drink.IsPressed())
         {
-            if (beerDebounce <= 0 && !beerBoostActive && !deceleratingFromBeerBoost)
+            if (canUseBeer())
             {
                 beerDebounce = beerCooldown;
-                
+
                 alcoholLevel += alcoholLevelPerBeer / 100;
                 alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
                 desiredAlcoholLevel = alcoholLevel;
@@ -148,5 +152,18 @@ public class CarNEW : MonoBehaviour
 
         transform.Rotate(Vector3.up * turningSpeed * speed * Time.deltaTime);
         transform.position += transform.forward * speed * Time.deltaTime;
+    }
+
+    public bool canUseBeer()
+    {
+        return beerDebounce <= 0 && !beerBoostActive && !deceleratingFromBeerBoost;
+    }
+
+    public float getNormalizedBeerDebounce()
+    {
+        float normalizedBeerDebounce = beerDebounce / beerCooldown;
+        normalizedBeerDebounce = Mathf.Clamp(normalizedBeerDebounce, 0, 1);
+
+        return normalizedBeerDebounce;
     }
 }
