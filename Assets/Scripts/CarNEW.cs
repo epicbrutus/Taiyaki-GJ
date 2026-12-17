@@ -42,9 +42,9 @@ public class CarNEW : MonoBehaviour
     [SerializeField] private float beerAcceleration = 60;
     [SerializeField] private float beerCooldown = 2;
     private float beerDebounce;
+    private bool beerBoostActive = false;
+    private bool deceleratingFromBeerBoost = false;
 
-
-    [SerializeField] private bool lockedGas = false;
     private bool driftStarted = false;
     
     private enum AlcoholInputMethod
@@ -75,58 +75,47 @@ public class CarNEW : MonoBehaviour
     {
         HandleAlcoholLevel();
         HandleMovement();
+
+        if (beerDebounce > 0)
+        {
+            beerDebounce -= Time.deltaTime;
+        }
     }
 
     private void HandleAlcoholLevel()
     {
         if (inputSystem_Actions.Player.Drink.IsPressed())
         {
-            if (beerDebounce <= 0)
+            if (beerDebounce <= 0 && !beerBoostActive && !deceleratingFromBeerBoost)
             {
                 beerDebounce = beerCooldown;
+                
                 alcoholLevel += alcoholLevelPerBeer / 100;
+                alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
+                desiredAlcoholLevel = alcoholLevel;
+                OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
+                ApplyAlcoholLevelMultipliers();
 
                 maxSpeed = beerMaxSpeed;
                 acceleration = beerAcceleration;
-                // CONTINUE WORKING HERE
+
+                beerBoostActive = true;
             }
         }
-        else
-        {
-            alcoholLevel -= Time.deltaTime/alcoholDeltaDivider;
-        }
-
-        alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
-        desiredAlcoholLevel = alcoholLevel;
-        
-
-        OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
-        ApplyAlcoholLevelMultipliers();
     }
 
     private void ApplyAlcoholLevelMultipliers()
     {
         //maxSpeed = baseMaxSpeed + 80 * alcoholLevel;
         //acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
-        mouseSensitivity = baseTurningAcceleration - 0.0249f * alcoholLevel;
+        mouseSensitivity = baseTurningAcceleration - 0.0245f * alcoholLevel;
         
     }
 
     private void HandleMovement()
     {
         Vector2 inputVector = inputSystem_Actions.Player.Move.ReadValue<Vector2>();
-        if (lockedGas) {inputVector.y = 1;}
-        // Handle speed
-        if (inputVector.y != 0)
-        {
-            if (speed < 0 != inputVector.y < 0) {speed = Mathf.MoveTowards(speed, 0, acceleration * Time.deltaTime);}
-            speed += acceleration * inputVector.y * Time.deltaTime;
-            speed = Mathf.Clamp(speed, -maxSpeed, maxSpeed);
-        }
-        else
-        {
-            speed = Mathf.MoveTowards(speed, 0, acceleration * Time.deltaTime);
-        }
+
         float steerDelta = inputSystem_Actions.Player.Steering.ReadValue<float>();
         if (steerDelta != 0 && inputSystem_Actions.Player.Holding.IsPressed())
         {
@@ -134,6 +123,28 @@ public class CarNEW : MonoBehaviour
             turningSpeed += steerDelta * mouseSensitivity;
             turningSpeed = Mathf.Clamp(turningSpeed, -maxTurningSpeed, maxTurningSpeed);
         }
+
+        if (speed == maxSpeed)
+        {
+            if (beerBoostActive)
+            {
+                beerBoostActive = false;
+                deceleratingFromBeerBoost = true;
+
+                maxSpeed = baseMaxSpeed;
+                acceleration = deceleration;
+            }
+            else if (deceleratingFromBeerBoost)
+            {
+                deceleratingFromBeerBoost = false;
+
+                acceleration = baseAcceleration;
+            }
+        }
+        
+
+        speed = Mathf.MoveTowards(speed, maxSpeed, acceleration * Time.deltaTime);
+        
 
         transform.Rotate(Vector3.up * turningSpeed * speed * Time.deltaTime);
         transform.position += transform.forward * speed * Time.deltaTime;
