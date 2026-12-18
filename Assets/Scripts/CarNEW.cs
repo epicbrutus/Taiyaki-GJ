@@ -2,6 +2,7 @@ using System;
 using System.Data.SqlTypes;
 using System.Runtime.CompilerServices;
 using UnityEditor.PackageManager.Requests;
+using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -20,6 +21,7 @@ public class CarNEW : MonoBehaviour
 
     private InputSystem_Actions inputSystem_Actions;
     private float speed = 0;
+    [SerializeField] private LayerMask offroadAndRoad;
     [SerializeField] private float baseMaxSpeed = 40;
     private float maxSpeed;
     [SerializeField] private float baseAcceleration = 10;
@@ -45,6 +47,7 @@ public class CarNEW : MonoBehaviour
     private float beerDebounce;
     private bool beerBoostActive = false;
     private bool deceleratingFromBeerBoost = false;
+    private float offroadMultiplier = 1;
 
     public float Speed => speed;
     public float BaseMaxSpeed => baseMaxSpeed;
@@ -78,6 +81,7 @@ public class CarNEW : MonoBehaviour
     void Update()
     {
         HandleAlcoholLevel();
+        HandleOffroad();
         HandleMovement();
 
         if (beerDebounce > 0)
@@ -147,11 +151,43 @@ public class CarNEW : MonoBehaviour
         }
         
 
-        speed = Mathf.MoveTowards(speed, maxSpeed, acceleration * Time.deltaTime);
-        
+        speed = Mathf.MoveTowards(speed, maxSpeed, acceleration * Time.deltaTime * offroadMultiplier);
+        speed = Mathf.Max(10, speed);
 
         transform.Rotate(Vector3.up * turningSpeed * speed * Time.deltaTime);
         transform.position += transform.forward * speed * Time.deltaTime;
+    }
+
+    private void HandleOffroad()
+    {
+        if (!(beerBoostActive || deceleratingFromBeerBoost))
+        {
+            bool isHit = Physics.BoxCast(
+                transform.position + Vector3.up * 5f,         // Origin in world space
+                new Vector3(1.5f, 1.25f, 2.5f),         // Half the size of the box on each axis
+                Vector3.down,        // Direction (world downward)
+                out RaycastHit hit,  // Hit info
+                transform.rotation,  // Match the object's current rotation
+                100f,         // How far to cast
+                offroadAndRoad         // LayerMask filter
+            );
+
+            if(isHit)
+            {
+                if (LayerMask.LayerToName(hit.collider.gameObject.layer) == "Offroad") // bad practice ik
+                {
+                    offroadMultiplier = -40/baseAcceleration;
+                }
+                else
+                {
+                    offroadMultiplier = 1;
+                }
+            }
+        }
+        else
+        {
+            offroadMultiplier = 1;
+        }
     }
 
     public bool canUseBeer()
