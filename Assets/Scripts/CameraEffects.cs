@@ -15,7 +15,7 @@ public class CameraEffects : MonoBehaviour
     void Start()
     {
         fovChangeThreshold = CarNEW.Instance.BaseMaxSpeed;
-        fovDifferenceMultiplier = (CarNEW.Instance.BeerMaxSpeed - fovChangeThreshold)/(maxSpeedFov - baseFov);
+        fovDifferenceMultiplier = (maxSpeedFov - baseFov)/(CarNEW.Instance.BeerMaxSpeed - fovChangeThreshold);
     }
 
     void Update()

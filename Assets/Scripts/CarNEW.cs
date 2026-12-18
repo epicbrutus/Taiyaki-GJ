@@ -23,6 +23,7 @@ public class CarNEW : MonoBehaviour
     private float speed = 0;
     [SerializeField] private LayerMask offroadAndRoad;
     [SerializeField] private Animator beerAnimator;
+    [SerializeField] private AudioSource drinkSound;
     [SerializeField] private float baseMaxSpeed = 40;
     private float maxSpeed;
     [SerializeField] private float baseAcceleration = 10;
@@ -104,6 +105,7 @@ public class CarNEW : MonoBehaviour
                 desiredAlcoholLevel = alcoholLevel;
                 OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
                 beerAnimator.SetTrigger("drink");
+                drinkSound.Play();
                 ApplyAlcoholLevelMultipliers();
 
                 maxSpeed = beerMaxSpeed;
