@@ -36,7 +36,7 @@ public class TimerUI : MonoBehaviour
             lastDisplayedTime = totalCentiseconds;
 
             int minutes = totalCentiseconds / 6000;
-            int seconds = totalCentiseconds / 100;
+            int seconds = (totalCentiseconds / 100) % 60;
             int centiseconds = totalCentiseconds % 100;
 
             timerText.SetText("{0:00}:{1:00}.{2:00}", minutes, seconds, centiseconds);

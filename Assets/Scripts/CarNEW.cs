@@ -22,6 +22,7 @@ public class CarNEW : MonoBehaviour
     private InputSystem_Actions inputSystem_Actions;
     private float speed = 0;
     [SerializeField] private LayerMask offroadAndRoad;
+    [SerializeField] private Animator beerAnimator;
     [SerializeField] private float baseMaxSpeed = 40;
     private float maxSpeed;
     [SerializeField] private float baseAcceleration = 10;
@@ -102,6 +103,7 @@ public class CarNEW : MonoBehaviour
                 alcoholLevel = Mathf.Clamp(alcoholLevel, 0, 1);
                 desiredAlcoholLevel = alcoholLevel;
                 OnAlcoholLevelChanged?.Invoke(this, new OnAlcoholLevelChangedEventArgs{desiredAlcoholLevel = desiredAlcoholLevel, alcoholLevel = alcoholLevel});
+                beerAnimator.SetTrigger("drink");
                 ApplyAlcoholLevelMultipliers();
 
                 maxSpeed = beerMaxSpeed;
@@ -116,7 +118,7 @@ public class CarNEW : MonoBehaviour
     {
         //maxSpeed = baseMaxSpeed + 80 * alcoholLevel;
         //acceleration = baseAcceleration * (1 + 1.6f * alcoholLevel + 0.8f * alcoholLevel * alcoholLevel);
-        mouseSensitivity = baseTurningAcceleration - 0.0245f * alcoholLevel;
+        mouseSensitivity = 0.0005f + (baseTurningAcceleration - 0.00088f) * Mathf.Pow(1f - alcoholLevel, 2f);
         
     }
 
@@ -201,5 +203,13 @@ public class CarNEW : MonoBehaviour
         normalizedBeerDebounce = Mathf.Clamp(normalizedBeerDebounce, 0, 1);
 
         return normalizedBeerDebounce;
+    }
+
+    void OnTriggerEnter(Collider collision)
+    {
+        if (LayerMask.LayerToName(collision.gameObject.layer) == "Obstacle")
+        {
+            Time.timeScale = 0f;
+        }
     }
 }
