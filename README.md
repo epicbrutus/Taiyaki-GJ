@@ -17,6 +17,9 @@ Navigate around the track while drinking beer for speed and shortcuts to get the
 - Acceleration is automatic.
 - Reload the page to restart (CTRL + R)
 
+## AI Use
+AI was used sparingly to provide feedback on parts of my code and teach me math and concepts I was unfamiliar with. No AI generated art was used.
+
 ## Asset Credits
 
 The following third-party assets are licensed under
