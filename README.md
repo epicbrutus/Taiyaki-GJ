@@ -16,3 +16,14 @@ Navigate around the track while drinking beer for speed and shortcuts to get the
 - Space to drink a beer for a speed boost and temporary resistance to offroad slowdown.
 - Acceleration is automatic.
 - Reload the page to restart (CTRL + R)
+
+## Asset Credits
+
+The following third-party assets are licensed under
+[Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+- [Dusty Beer Bottle](https://sketchfab.com/3d-models/dusty-beer-bottle-03d9062085214988b2e984470c7c0d28) by [Coozy](https://sketchfab.com/GameDevNick)
+- [Maple Trees Pack](https://sketchfab.com/3d-models/maple-trees-pack-lowpoly-game-ready-lods-b5d2833c258f4054a01ee2b4ef85adf0) by [LOLIPOP](https://sketchfab.com/lolipop_1707)
+
+All other third-party game assets are licensed under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
