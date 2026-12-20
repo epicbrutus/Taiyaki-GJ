@@ -1,8 +1,6 @@
 using System;
 using System.Data.SqlTypes;
 using System.Runtime.CompilerServices;
-using UnityEditor.PackageManager.Requests;
-using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -20,10 +18,14 @@ public class CarNEW : MonoBehaviour
     }
 
     private InputSystem_Actions inputSystem_Actions;
-    private float speed = 0;
+    private float speed = 1;
     [SerializeField] private LayerMask offroadAndRoad;
     [SerializeField] private Animator beerAnimator;
     [SerializeField] private AudioSource drinkSound;
+    [SerializeField] private AudioSource crashSound;
+    [SerializeField] private AudioSource winSound;
+    [SerializeField] private GameObject gameOverScreen;
+    [SerializeField] private GameObject winScreen;
     [SerializeField] private float baseMaxSpeed = 40;
     private float maxSpeed;
     [SerializeField] private float baseAcceleration = 10;
@@ -78,6 +80,19 @@ public class CarNEW : MonoBehaviour
         acceleration = baseAcceleration;
         turningAcceleration = baseTurningAcceleration;
         maxTurningSpeed = baseMaxTurningSpeed;
+    }
+
+    void Start()
+    {
+        FinishLine.Instance.OnRaceEnd += FinishLine_OnRaceEnd;
+    }
+
+    private void FinishLine_OnRaceEnd(object sender, EventArgs e)
+    {
+        Time.timeScale = 0f;
+        winScreen.SetActive(true);
+        speed = 0;
+        winSound.Play();
     }
 
     void Update()
@@ -212,6 +227,9 @@ public class CarNEW : MonoBehaviour
         if (LayerMask.LayerToName(collision.gameObject.layer) == "Obstacle")
         {
             Time.timeScale = 0f;
+            gameOverScreen.SetActive(true);
+            speed = 0;
+            crashSound.Play();
         }
     }
 }

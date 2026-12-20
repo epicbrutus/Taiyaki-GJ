@@ -15,5 +15,10 @@ public class CarSound : MonoBehaviour
     void Update()
     {
         engineSound.pitch = CarNEW.Instance.Speed/CarNEW.Instance.BaseMaxSpeed * basePitch;
+
+        if (CarNEW.Instance.Speed == 0)
+        {
+            engineSound.volume = 0;
+        }
     }
 }
